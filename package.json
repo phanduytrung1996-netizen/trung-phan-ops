@@ -1,0 +1,14 @@
+{
+  "name": "trung-phan-ops-doi-nhom",
+  "version": "1.0.0",
+  "private": false,
+  "license": "MIT",
+  "description": "Phần mềm Chấm công, Chia ca & Quản lý Đội nhóm miễn phí 100% — Trung Phan AI (Trạm AI Bình Dân)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

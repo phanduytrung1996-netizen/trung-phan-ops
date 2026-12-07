@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trung Phan Ops v1.0.0 — Phần Mềm Chấm Công, Chia Ca & Quản Lý Đội Nhóm (Miễn Phí)</title>
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --surface: #ffffff;
+      --surface-soft: #eef5f3;
+      --border: #d5e4df;
+      --ink: #0f2c29;
+      --muted: #4b6b66;
+      --teal: #0f766e;
+      --teal-dark: #0d5c56;
+      --teal-soft: #dcf2ed;
+      --blue: #1d4ed8;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #0d2b28;
+      color: #e6f4f1;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand img {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #5eead4; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: #99f6e4; margin-top: 2px; }
+    .ver-pill {
+      display: inline-block; background: rgba(94,234,212,0.16); color: #5eead4;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      margin: 0 8px;
+    }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      border: none; background: transparent; color: #cce5e0;
+      text-align: left; padding: 11px 12px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.14s ease;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav button.active { background: #14b8a6; color: #042f2e; }
+    .sidebar-foot {
+      margin-top: auto;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: #b5d6d0;
+    }
+    .sidebar-foot a { color: #5eead4; text-decoration: none; font-weight: 700; }
+
+    .main { padding: 20px 26px 56px; max-width: 1240px; width: 100%; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .page-title h1 { font-size: 22px; font-weight: 900; color: var(--ink); }
+    .page-title p { font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700;
+      cursor: pointer; text-decoration: none; transition: all 0.12s ease;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-soft { background: var(--teal-soft); border-color: #a7dfd2; color: var(--teal-dark); }
+    .btn-amber { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+    .btn-danger { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .notice-banner {
+      background: var(--teal-soft); border: 1px solid #9ad9ca; color: #0b4a45;
+      border-radius: 12px; padding: 11px 14px; font-size: 12.8px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 26px; font-weight: 900; color: var(--ink); margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--teal); font-weight: 600; margin-top: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .card-head h2 { font-size: 16px; font-weight: 800; color: var(--ink); }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    input, select, textarea {
+      font-family: inherit; font-size: 13.5px; color: var(--ink);
+      background: #fff; border: 1px solid #bfd4ce; border-radius: 9px;
+      padding: 8px 10px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #0f3532; color: #fff; text-align: left;
+      padding: 10px 11px; font-weight: 700; white-space: nowrap;
+    }
+    td {
+      padding: 9px 11px; border-bottom: 1px solid #e4efec; vertical-align: middle;
+    }
+    tr:nth-child(even) td { background: #f8fbfa; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-teal { background: var(--teal-soft); color: var(--teal-dark); }
+
+    .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .bar-name { width: 150px; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 14px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #14b8a6); border-radius: 999px; }
+    .bar-val { width: 92px; text-align: right; font-size: 12.5px; font-weight: 800; color: var(--teal-dark); }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #0f3532; color: #fff;
+      padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .mobile-nav { display: none; }
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 14px 12px 76px; }
+      .mobile-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+        background: #0d2b28; border-top: 1px solid rgba(255,255,255,0.12);
+        padding: 6px; gap: 4px; overflow-x: auto;
+      }
+      .mobile-nav button {
+        flex: 1; min-width: 78px; border: none; background: transparent; color: #cce5e0;
+        font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 8px;
+      }
+      .mobile-nav button.active { background: #14b8a6; color: #042f2e; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./avatar.jpg" alt="Trung Phan AI" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">TRUNG PHAN OPS</div>
+          <div class="brand-sub">Quản Lý Đội Nhóm · 0đ</div>
+        </div>
+      </div>
+      <span class="ver-pill">v1.0.0 · Bản Cộng Đồng Miễn Phí</span>
+      <nav class="nav" id="sideNav">
+        <button class="active" data-tab="dashboard">📊 Tổng Quan</button>
+        <button data-tab="attendance">✅ Chấm Công &amp; Chia Ca</button>
+        <button data-tab="staff">👥 Danh Sách Nhân Sự</button>
+        <button data-tab="import">📥 Nhập Máy Chấm Công</button>
+        <button data-tab="payroll">💰 Bảng Công &amp; Lương</button>
+        <button data-tab="settings">⚙️ Sao Lưu &amp; Cài Đặt</button>
+      </nav>
+      <div class="sidebar-foot">
+        🔒 <b>Dữ liệu lưu ngay trên máy bạn</b> (localStorage), không gửi lên máy chủ lạ.<br/><br/>
+        ← <a href="./index.html">Về Trang Chủ Trạm AI</a><br/>
+        🧩 <a href="./kho-skill.html">Kho 6 Agent Skill (.zip)</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h1 id="orgHeader">Bảng Điều Hành Đội Nhóm — Đơn Vị Mẫu</h1>
+          <p>Chấm công 1 chạm · Nhập file máy chấm công · Tăng ca 150%/200% · Xuất bảng lương Excel &amp; Word</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-soft" onclick="loadSampleData(true)">🎲 Nạp Dữ Liệu Mẫu</button>
+          <button class="btn btn-primary" onclick="copyZaloReport()">📋 Copy Báo Cáo Zalo</button>
+        </div>
+      </div>
+
+      <div class="notice-banner">
+        <span>🛡️ <b>Phiên bản Cộng Đồng v1.0.0 (Dữ liệu giả lập sạch):</b> Miễn phí 100% cho xưởng, văn phòng, cửa hàng và đội nhóm. Cần may đo riêng theo biểu mẫu nội bộ? Nhắn trực tiếp Fanpage <b>Trung Phan AI</b>.</span>
+        <button class="btn btn-sm btn-soft" onclick="switchTab('settings')">💾 Sao lưu / Bản tự cài Cloudflare</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="pane active" id="pane-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+          <div class="card">
+            <div class="card-head">
+              <h2>🏭 Quân số &amp; công theo Tổ / Bộ phận</h2>
+              <span class="badge b-teal" id="dashMonthBadge"></span>
+            </div>
+            <div id="deptBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>🔔 Điểm cần rà soát hôm nay</h2>
+              <span class="badge b-amber" id="dashDateBadge"></span>
+            </div>
+            <div id="dashAlerts" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DAILY ATTENDANCE -->
+      <section class="pane" id="pane-attendance">
+        <div class="card">
+          <div class="card-head">
+            <h2>✅ Chấm Công &amp; Chia Ca Hằng Ngày</h2>
+            <div class="top-actions">
+              <input type="date" id="attDate" onchange="renderAttendance()" />
+              <select id="attDeptFilter" onchange="renderAttendance()">
+                <option value="">Tất cả tổ / bộ phận</option>
+              </select>
+              <button class="btn btn-primary" onclick="markAllPresent()">✓ Chấm Đủ Cả Nhóm (1.0)</button>
+              <button class="btn btn-soft" onclick="copyZaloReport()">📋 Copy Gửi Zalo</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã NV</th>
+                  <th>Họ và tên</th>
+                  <th>Tổ / Bộ phận</th>
+                  <th>Ca làm việc</th>
+                  <th>Chấm công</th>
+                  <th>TC 150% (giờ)</th>
+                  <th>TC 200% (giờ)</th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="attTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STAFF MANAGEMENT -->
+      <section class="pane" id="pane-staff">
+        <div class="card">
+          <div class="card-head"><h2>➕ Thêm Nhân Sự Mới</h2></div>
+          <div class="form-grid">
+            <label class="field">Mã nhân viên<input id="stCode" placeholder="VD: NV009" /></label>
+            <label class="field">Họ và tên<input id="stName" placeholder="VD: Phạm Minh Tuấn" /></label>
+            <label class="field">Tổ / Bộ phận<input id="stDept" placeholder="VD: Tổ Vận Hành A" /></label>
+            <label class="field">Ca mặc định
+              <select id="stShift">
+                <option>Ca Hành Chính</option>
+                <option>Ca 1 (06:00–14:00)</option>
+                <option>Ca 2 (14:00–22:00)</option>
+                <option>Ca 3 (22:00–06:00)</option>
+              </select>
+            </label>
+            <label class="field">Lương ngày (VNĐ)<input id="stRate" type="number" value="350000" step="10000" /></label>
+            <label class="field">Phụ cấp tháng (VNĐ)<input id="stAllow" type="number" value="600000" step="50000" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addStaff()">➕ Lưu Nhân Sự</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>👥 Danh Sách Nhân Sự (<span id="staffCount">0</span>)</h2>
+            <input id="staffSearch" placeholder="🔍 Tìm theo mã, tên hoặc tổ..." oninput="renderStaff()" style="min-width:240px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã NV</th>
+                  <th>Họ và tên</th>
+                  <th>Tổ / Bộ phận</th>
+                  <th>Ca mặc định</th>
+                  <th class="num">Lương ngày</th>
+                  <th class="num">Phụ cấp tháng</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="staffTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: IMPORT TIMECLOCK CSV -->
+      <section class="pane" id="pane-import">
+        <div class="card">
+          <div class="card-head">
+            <h2>📥 Nhập Dữ Liệu Từ Máy Chấm Công / Excel (CSV)</h2>
+            <button class="btn btn-soft" onclick="fillImportExample()">📋 Dán Ví Dụ 4 Dòng Mẫu</button>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+            Hỗ trợ file <code>.csv</code> hoặc copy-dán trực tiếp các dòng theo định dạng: <code>Ngày(YYYY-MM-DD), Mã NV, Công(1 / 0.5 / P / 0), Giờ TC 150%, Giờ TC 200%, Ghi chú</code>. Hệ thống tự kiểm tra khớp Mã NV trước khi lưu — không ghi đè dữ liệu lỗi.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="readCsvFile(event)" />
+          </div>
+          <textarea id="csvPasteBox" rows="6" style="width:100%; font-family:Consolas,monospace;" placeholder="2026-12-08,NV001,1,2,0,Đơn hàng gấp&#10;2026-12-08,NV002,1,1.5,0,Hỗ trợ kiểm kho"></textarea>
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn btn-soft" onclick="previewCsvImport()">🔍 Kiểm Tra Đối Chiếu Trước</button>
+            <button class="btn btn-primary" onclick="commitCsvImport()">✅ Ghi Nhận Các Dòng Hợp Lệ</button>
+          </div>
+          <div id="importPreviewBox" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MONTHLY PAYROLL & EXPORTS -->
+      <section class="pane" id="pane-payroll">
+        <div class="card">
+          <div class="card-head">
+            <h2>💰 Tổng Hợp Bảng Công &amp; Lương Tháng</h2>
+            <div class="top-actions">
+              <input type="month" id="payMonth" onchange="renderPayroll()" />
+              <button class="btn btn-soft" onclick="exportDataNhapCsv()">⬇️ Xuất DATA_NHAP.csv</button>
+              <button class="btn btn-primary" onclick="exportPayrollCsv()">⬇️ Xuất Bảng Lương (.csv)</button>
+              <button class="btn btn-amber" onclick="exportPayrollWord()">📄 Xuất Bảng Tổng Hợp Word (.doc)</button>
+            </div>
+          </div>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+            Công thức minh bạch: <b>Tiền công = Công × Lương ngày</b> · <b>Tiền TC 150% = Giờ × (Lương ngày / 8) × Hệ số 150%</b> · <b>Tiền TC 200% = Giờ × (Lương ngày / 8) × Hệ số 200%</b> · <b>Thực lĩnh = Tiền công + Tăng ca + Phụ cấp</b>. Luôn đối chiếu lại 3 dòng mẫu trước khi chi lương.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã NV</th>
+                  <th>Họ và tên</th>
+                  <th>Tổ / Bộ phận</th>
+                  <th class="num">Ngày công</th>
+                  <th class="num">Phép (P)</th>
+                  <th class="num">TC 150%</th>
+                  <th class="num">TC 200%</th>
+                  <th class="num">Phụ cấp</th>
+                  <th class="num">Thực lĩnh dự tính</th>
+                </tr>
+              </thead>
+              <tbody id="payTbody"></tbody>
+              <tfoot id="payTfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS & BACKUP -->
+      <section class="pane" id="pane-settings">
+        <div class="card">
+          <div class="card-head"><h2>⚙️ Thông Tin Đơn Vị &amp; Hệ Số Tính Lương</h2></div>
+          <div class="form-grid">
+            <label class="field">Tên đơn vị hiển thị<input id="cfgOrg" /></label>
+            <label class="field">Số giờ / 1 ngày công<input id="cfgHours" type="number" step="0.5" /></label>
+            <label class="field">Hệ số tăng ca thường<input id="cfgOt150" type="number" step="0.1" /></label>
+            <label class="field">Hệ số tăng ca chủ nhật / lễ<input id="cfgOt200" type="number" step="0.1" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>💾 Sao Lưu &amp; Khôi Phục Dữ Liệu (An Toàn Khi Nâng Cấp)</h2></div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+            Xuất toàn bộ danh sách nhân sự và lịch sử chấm công thành 1 file <code>.json</code> cất trên máy tính hoặc Google Drive. Khi đổi máy hay cập nhật phiên bản mới, chỉ cần tải lại file này là giữ nguyên 100% dữ liệu.
+          </p>
+          <div class="top-actions">
+            <button class="btn btn-primary" onclick="backupJson()">⬇️ Tải File Sao Lưu (.json)</button>
+            <label class="btn btn-soft" style="cursor:pointer;">
+              ⬆️ Khôi Phục Từ File (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="restoreJson(event)" />
+            </label>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Xóa Trắng Để Nhập Mới</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="mobile-nav" id="mobileNav">
+    <button class="active" data-tab="dashboard">📊 Tổng Quan</button>
+    <button data-tab="attendance">✅ Chấm Công</button>
+    <button data-tab="staff">👥 Nhân Sự</button>
+    <button data-tab="import">📥 Nhập MCC</button>
+    <button data-tab="payroll">💰 Lương</button>
+    <button data-tab="settings">⚙️ Sao Lưu</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORE_KEY = "trungphan_ops_hrm_v1";
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const curMonthStr = todayStr.slice(0, 7);
+
+    const DEFAULT_STATE = () => ({
+      settings: {
+        orgName: "Xưởng & Đội Nhóm Mẫu (Trạm AI Bình Dân)",
+        hoursPerDay: 8,
+        ot150Rate: 1.5,
+        ot200Rate: 2.0
+      },
+      staff: [
+        { code: "NV001", name: "Nguyễn Văn An", dept: "Tổ Vận Hành A", shift: "Ca 1 (06:00–14:00)", rate: 380000, allowance: 700000, active: true },
+        { code: "NV002", name: "Trần Thị Bình", dept: "Tổ Vận Hành A", shift: "Ca 1 (06:00–14:00)", rate: 360000, allowance: 600000, active: true },
+        { code: "NV003", name: "Lê Hoàng Cường", dept: "Tổ Kho & Giao Nhận", shift: "Ca Hành Chính", rate: 350000, allowance: 650000, active: true },
+        { code: "NV004", name: "Phạm Thu Dung", dept: "Hành Chính & Kế Hoạch", shift: "Ca Hành Chính", rate: 400000, allowance: 800000, active: true },
+        { code: "NV005", name: "Hoàng Quốc Đạt", dept: "Tổ Vận Hành B", shift: "Ca 2 (14:00–22:00)", rate: 370000, allowance: 650000, active: true },
+        { code: "NV006", name: "Võ Thị Hạnh", dept: "Kiểm Soát Chất Lượng", shift: "Ca Hành Chính", rate: 390000, allowance: 750000, active: true }
+      ],
+      records: {}
+    });
+
+    function buildSampleRecords(staff) {
+      const recs = {};
+      const monthPrefix = curMonthStr + "-";
+      const dayNum = Math.min(28, Math.max(5, parseInt(todayStr.slice(8, 10), 10)));
+      for (let d = Math.max(1, dayNum - 4); d <= dayNum; d++) {
+        const dt = monthPrefix + String(d).padStart(2, "0");
+        staff.forEach((s, idx) => {
+          const isLeave = d === dayNum - 2 && idx === 2;
+          const ot150 = (d + idx) % 3 === 0 && !isLeave ? 2 : (d + idx) % 4 === 0 && !isLeave ? 1.5 : 0;
+          const ot200 = d === dayNum - 1 && idx === 0 ? 3 : 0;
+          recs[`${dt}|${s.code}`] = {
+            date: dt,
+            code: s.code,
+            shift: s.shift,
+            status: isLeave ? "P" : "1",
+            ot150,
+            ot200,
+            note: isLeave ? "Nghỉ phép năm" : (ot150 > 0 ? "Tăng ca chốt đơn" : "")
+          };
+        });
+      }
+      return recs;
+    }
+
+    let state = null;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) { state = JSON.parse(raw); return; }
+      } catch {}
+      state = DEFAULT_STATE();
+      state.records = buildSampleRecords(state.staff);
+      saveState();
+    }
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function fmtVnd(n) {
+      return Math.round(n || 0).toLocaleString("vi-VN") + " đ";
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("pane-" + tab).classList.add("active");
+      document.querySelectorAll("#sideNav button, #mobileNav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+    document.querySelectorAll("#sideNav button, #mobileNav button").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function loadSampleData(confirmPrompt) {
+      if (confirmPrompt && !confirm("Nạp lại bộ dữ liệu giả lập sạch (6 nhân sự + 5 ngày chấm công mẫu)?")) return;
+      state = DEFAULT_STATE();
+      state.records = buildSampleRecords(state.staff);
+      saveState();
+      renderAll();
+      showToast("🎲 Đã nạp dữ liệu mẫu sạch thành công!");
+    }
+
+    function getActiveStaff() {
+      return state.staff.filter(s => s.active !== false);
+    }
+
+    function calcPayrollForMonth(monthStr) {
+      const cfg = state.settings;
+      const recs = Object.values(state.records).filter(r => r.date && r.date.startsWith(monthStr));
+      return state.staff.map(s => {
+        const mine = recs.filter(r => r.code === s.code);
+        let workDays = 0, paidLeave = 0, ot150 = 0, ot200 = 0;
+        mine.forEach(r => {
+          if (r.status === "1") workDays += 1;
+          else if (r.status === "0.5") workDays += 0.5;
+          else if (r.status === "P") paidLeave += 1;
+          ot150 += Number(r.ot150 || 0);
+          ot200 += Number(r.ot200 || 0);
+        });
+        const hourRate = (Number(s.rate || 0)) / (Number(cfg.hoursPerDay || 8));
+        const basePay = (workDays + paidLeave) * Number(s.rate || 0);
+        const otPay = ot150 * hourRate * Number(cfg.ot150Rate || 1.5) + ot200 * hourRate * Number(cfg.ot200Rate || 2.0);
+        const allow = (workDays + paidLeave) > 0 ? Number(s.allowance || 0) : 0;
+        return { ...s, workDays, paidLeave, ot150, ot200, basePay, otPay, allow, total: basePay + otPay + allow };
+      });
+    }
+
+    function renderDashboard() {
+      const monthStr = document.getElementById("payMonth").value || curMonthStr;
+      const dt = document.getElementById("attDate").value || todayStr;
+      const active = getActiveStaff();
+      const todayRecs = active.map(s => state.records[`${dt}|${s.code}`]).filter(Boolean);
+      const presentToday = todayRecs.filter(r => r.status === "1" || r.status === "0.5").length;
+      const leaveToday = todayRecs.filter(r => r.status === "P" || r.status === "0").length;
+      const missingToday = active.length - todayRecs.length;
+
+      const payRows = calcPayrollForMonth(monthStr);
+      const totalOt = payRows.reduce((a, b) => a + b.ot150 + b.ot200, 0);
+      const totalPayroll = payRows.reduce((a, b) => a + b.total, 0);
+
+      document.getElementById("orgHeader").textContent = state.settings.orgName;
+      document.getElementById("dashMonthBadge").textContent = "Tháng " + monthStr;
+      document.getElementById("dashDateBadge").textContent = dt;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Nhân sự đang làm</div><div class="kpi-val">${active.length} người</div><div class="kpi-sub">Tổng danh sách: ${state.staff.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Đi làm ngày ${dt.slice(5)}</div><div class="kpi-val">${presentToday} / ${active.length}</div><div class="kpi-sub">Nghỉ/Phép: ${leaveToday} · Chưa chấm: ${missingToday}</div></div>
+        <div class="kpi"><div class="kpi-label">Tổng giờ tăng ca (${monthStr})</div><div class="kpi-val">${totalOt.toFixed(1)} giờ</div><div class="kpi-sub">Gồm cả TC 150% &amp; 200%</div></div>
+        <div class="kpi"><div class="kpi-label">Quỹ lương dự tính</div><div class="kpi-val">${fmtVnd(totalPayroll)}</div><div class="kpi-sub">Tự cộng từ bảng DATA_NHAP</div></div>
+      `;
+
+      const deptMap = {};
+      payRows.forEach(r => {
+        if (!deptMap[r.dept]) deptMap[r.dept] = { count: 0, days: 0 };
+        deptMap[r.dept].count += 1;
+        deptMap[r.dept].days += r.workDays + r.paidLeave;
+      });
+      const maxDays = Math.max(1, ...Object.values(deptMap).map(x => x.days));
+      document.getElementById("deptBars").innerHTML = Object.entries(deptMap).map(([dept, info]) => `
+        <div class="bar-row">
+          <div class="bar-name">${dept}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((info.days / maxDays) * 100)}%"></div></div>
+          <div class="bar-val">${info.count} NV · ${info.days} công</div>
+        </div>
+      `).join("") || "<p style='color:var(--muted)'>Chưa có dữ liệu.</p>";
+
+      const alerts = [];
+      if (missingToday > 0) {
+        alerts.push(`<div style="background:var(--amber-soft);color:#92400e;padding:10px 12px;border-radius:10px;">⚠️ Có <b>${missingToday} nhân sự</b> chưa được chấm công ngày ${dt}. <a href="#" onclick="switchTab('attendance');return false;" style="color:#92400e;font-weight:800;">Chấm ngay →</a></div>`);
+      } else {
+        alerts.push(`<div style="background:var(--green-soft);color:#166534;padding:10px 12px;border-radius:10px;">✅ Đã chấm công đủ 100% quân số cho ngày ${dt}.</div>`);
+      }
+      const highOt = payRows.filter(r => r.ot150 + r.ot200 >= 8);
+      if (highOt.length > 0) {
+        alerts.push(`<div style="background:var(--teal-soft);color:#0f514b;padding:10px 12px;border-radius:10px;">⏱️ Nhân sự có giờ tăng ca cao trong tháng: <b>${highOt.map(x => `${x.name} (${x.ot150 + x.ot200}h)`).join(", ")}</b>.</div>`);
+      }
+      alerts.push(`<div style="background:var(--surface-soft);color:var(--muted);padding:10px 12px;border-radius:10px;">💡 Mẹo: Luôn bấm <b>Sao lưu (.json)</b> vào cuối mỗi tuần để bảo toàn dữ liệu khi đổi trình duyệt.</div>`);
+      document.getElementById("dashAlerts").innerHTML = alerts.join("");
+    }
+
+    function renderAttendance() {
+      const dt = document.getElementById("attDate").value || todayStr;
+      const deptSel = document.getElementById("attDeptFilter");
+      const currentFilter = deptSel.value;
+      const depts = [...new Set(state.staff.map(s => s.dept))];
+      deptSel.innerHTML = `<option value="">Tất cả tổ / bộ phận</option>` + depts.map(d => `<option ${d === currentFilter ? "selected" : ""}>${d}</option>`).join("");
+
+      const list = getActiveStaff().filter(s => !currentFilter || s.dept === currentFilter);
+      document.getElementById("attTbody").innerHTML = list.map(s => {
+        const key = `${dt}|${s.code}`;
+        const rec = state.records[key] || { date: dt, code: s.code, shift: s.shift, status: "", ot150: 0, ot200: 0, note: "" };
+        return `
+          <tr>
+            <td><b>${s.code}</b></td>
+            <td><b>${s.name}</b></td>
+            <td>${s.dept}</td>
+            <td>
+              <select onchange="updateRec('${dt}','${s.code}','shift',this.value)">
+                ${["Ca Hành Chính", "Ca 1 (06:00–14:00)", "Ca 2 (14:00–22:00)", "Ca 3 (22:00–06:00)"].map(sh =>
+                  `<option ${rec.shift === sh ? "selected" : ""}>${sh}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td>
+              <select onchange="updateRec('${dt}','${s.code}','status',this.value)">
+                <option value="" ${rec.status === "" ? "selected" : ""}>-- Chưa chấm --</option>
+                <option value="1" ${rec.status === "1" ? "selected" : ""}>✅ 1.0 · Đủ công</option>
+                <option value="0.5" ${rec.status === "0.5" ? "selected" : ""}>🌗 0.5 · Nửa ca</option>
+                <option value="P" ${rec.status === "P" ? "selected" : ""}>🌴 P · Phép năm</option>
+                <option value="0" ${rec.status === "0" ? "selected" : ""}>⬜ 0 · Nghỉ</option>
+              </select>
+            </td>
+            <td><input type="number" min="0" max="12" step="0.5" value="${rec.ot150 || 0}" style="width:76px;" onchange="updateRec('${dt}','${s.code}','ot150',Number(this.value))" /></td>
+            <td><input type="number" min="0" max="12" step="0.5" value="${rec.ot200 || 0}" style="width:76px;" onchange="updateRec('${dt}','${s.code}','ot200',Number(this.value))" /></td>
+            <td><input value="${(rec.note || "").replace(/"/g, "&quot;")}" placeholder="Ghi chú..." style="width:155px;" onchange="updateRec('${dt}','${s.code}','note',this.value)" /></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.updateRec = function(dt, code, field, val) {
+      const key = `${dt}|${code}`;
+      const st = state.staff.find(x => x.code === code);
+      if (!state.records[key]) {
+        state.records[key] = { date: dt, code, shift: st ? st.shift : "Ca Hành Chính", status: "1", ot150: 0, ot200: 0, note: "" };
+      }
+      state.records[key][field] = val;
+      saveState();
+      renderDashboard();
+    };
+
+    window.markAllPresent = function() {
+      const dt = document.getElementById("attDate").value || todayStr;
+      const filter = document.getElementById("attDeptFilter").value;
+      const list = getActiveStaff().filter(s => !filter || s.dept === filter);
+      list.forEach(s => {
+        const key = `${dt}|${s.code}`;
+        const cur = state.records[key] || { date: dt, code: s.code, shift: s.shift, ot150: 0, ot200: 0, note: "" };
+        cur.status = "1";
+        state.records[key] = cur;
+      });
+      saveState();
+      renderAll();
+      showToast(`✅ Đã chấm đủ 1.0 công cho ${list.length} nhân sự ngày ${dt}!`);
+    };
+
+    window.copyZaloReport = function() {
+      const dt = document.getElementById("attDate").value || todayStr;
+      const active = getActiveStaff();
+      let present = 0, leave = 0, otTotal = 0;
+      const lines = [];
+      active.forEach(s => {
+        const r = state.records[`${dt}|${s.code}`];
+        if (!r || !r.status) { lines.push(`- ${s.name} (${s.dept}): Chưa chấm`); return; }
+        if (r.status === "1" || r.status === "0.5") present += 1; else leave += 1;
+        const ot = Number(r.ot150 || 0) + Number(r.ot200 || 0);
+        otTotal += ot;
+        const stTxt = r.status === "1" ? "Đủ công" : r.status === "0.5" ? "Nửa ca" : r.status === "P" ? "Phép" : "Nghỉ";
+        lines.push(`- ${s.name} (${s.dept}): ${stTxt}${ot > 0 ? ` · TC ${ot}h` : ""}${r.note ? ` (${r.note})` : ""}`);
+      });
+      const text = `BÁO CÁO QUÂN SỐ NGÀY ${dt}\nĐơn vị: ${state.settings.orgName}\n• Đi làm: ${present}/${active.length} | Nghỉ/Phép: ${leave} | Tổng tăng ca: ${otTotal} giờ\n\nChi tiết:\n${lines.join("\n")}`;
+      navigator.clipboard.writeText(text).then(() => showToast("📋 Đã copy báo cáo quân số sẵn sàng dán Zalo!"));
+    };
+
+    function renderStaff() {
+      const q = (document.getElementById("staffSearch").value || "").toLowerCase();
+      const list = state.staff.filter(s => `${s.code} ${s.name} ${s.dept}`.toLowerCase().includes(q));
+      document.getElementById("staffCount").textContent = list.length;
+      document.getElementById("staffTbody").innerHTML = list.map(s => `
+        <tr>
+          <td><b>${s.code}</b></td>
+          <td><b>${s.name}</b></td>
+          <td>${s.dept}</td>
+          <td>${s.shift}</td>
+          <td class="num">${fmtVnd(s.rate)}</td>
+          <td class="num">${fmtVnd(s.allowance)}</td>
+          <td><span class="badge ${s.active !== false ? "b-green" : "b-red"}">${s.active !== false ? "Đang làm" : "Tạm ngưng"}</span></td>
+          <td>
+            <button class="btn btn-sm btn-soft" onclick="toggleStaff('${s.code}')">${s.active !== false ? "Tạm ngưng" : "Mở lại"}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteStaff('${s.code}')">Xóa</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.addStaff = function() {
+      const code = document.getElementById("stCode").value.trim().toUpperCase();
+      const name = document.getElementById("stName").value.trim();
+      const dept = document.getElementById("stDept").value.trim() || "Tổ Vận Hành A";
+      const shift = document.getElementById("stShift").value;
+      const rate = Number(document.getElementById("stRate").value || 350000);
+      const allowance = Number(document.getElementById("stAllow").value || 0);
+      if (!code || !name) return showToast("⚠️ Vui lòng nhập đủ Mã NV và Họ tên!");
+      if (state.staff.some(s => s.code === code)) return showToast("⚠️ Mã NV " + code + " đã tồn tại!");
+      state.staff.push({ code, name, dept, shift, rate, allowance, active: true });
+      saveState();
+      document.getElementById("stCode").value = "";
+      document.getElementById("stName").value = "";
+      renderAll();
+      showToast("✅ Đã thêm nhân sự " + name);
+    };
+    window.toggleStaff = function(code) {
+      const s = state.staff.find(x => x.code === code);
+      if (s) { s.active = s.active === false; saveState(); renderAll(); }
+    };
+    window.deleteStaff = function(code) {
+      if (!confirm("Xóa nhân sự " + code + " khỏi danh sách?")) return;
+      state.staff = state.staff.filter(x => x.code !== code);
+      saveState(); renderAll();
+    };
+
+    // CSV Timeclock Import
+    let parsedImportRows = [];
+    window.fillImportExample = function() {
+      document.getElementById("csvPasteBox").value =
+        `${todayStr},NV001,1,2,0,Chốt ca sáng\n${todayStr},NV002,1,1.5,0,Hỗ trợ đóng gói\n${todayStr},NV003,0.5,0,0,Xin về sớm\n${todayStr},NV999,1,0,0,Mã lỗi thử đối chiếu`;
+      previewCsvImport();
+    };
+    window.readCsvFile = function(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("csvPasteBox").value = reader.result; previewCsvImport(); };
+      reader.readAsText(f, "utf-8");
+    };
+    window.previewCsvImport = function() {
+      const raw = (document.getElementById("csvPasteBox").value || "").trim();
+      if (!raw) return showToast("⚠️ Chưa có dữ liệu CSV để kiểm tra.");
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const validCodes = new Set(state.staff.map(s => s.code));
+      parsedImportRows = [];
+      let okCount = 0, errCount = 0;
+      const rowsHtml = lines.map((line, i) => {
+        const cols = line.split(/[,;\t]/).map(c => c.trim());
+        const [date, codeRaw, status = "1", ot150 = "0", ot200 = "0", note = ""] = cols;
+        if (i === 0 && /ngay|date/i.test(date)) return "";
+        const code = (codeRaw || "").toUpperCase();
+        const isDateOk = /^\d{4}-\d{2}-\d{2}$/.test(date);
+        const isCodeOk = validCodes.has(code);
+        const ok = isDateOk && isCodeOk;
+        if (ok) {
+          okCount++;
+          parsedImportRows.push({ date, code, status, ot150: Number(ot150 || 0), ot200: Number(ot200 || 0), note });
+        } else { errCount++; }
+        return `<tr>
+          <td>${date || "?"}</td><td><b>${code || "?"}</b></td><td>${status}</td>
+          <td class="num">${ot150}</td><td class="num">${ot200}</td><td>${note}</td>
+          <td><span class="badge ${ok ? "b-green" : "b-red"}">${ok ? "✓ Hợp lệ" : (!isDateOk ? "✗ Sai định dạng ngày" : "✗ Chưa có Mã NV")}</span></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("importPreviewBox").innerHTML = `
+        <div style="margin-bottom:8px; font-size:13px;"><b>Kết quả đối chiếu:</b> <span class="badge b-green">${okCount} dòng hợp lệ</span> <span class="badge b-red">${errCount} dòng lỗi (sẽ bỏ qua)</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Mã NV</th><th>Công</th><th class="num">TC 150%</th><th class="num">TC 200%</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      `;
+    };
+    window.commitCsvImport = function() {
+      if (!parsedImportRows.length) previewCsvImport();
+      if (!parsedImportRows.length) return showToast("⚠️ Không có dòng hợp lệ nào để nhập.");
+      parsedImportRows.forEach(r => {
+        const st = state.staff.find(s => s.code === r.code);
+        state.records[`${r.date}|${r.code}`] = { ...r, shift: st ? st.shift : "Ca Hành Chính" };
+      });
+      saveState();
+      renderAll();
+      showToast(`✅ Đã ghi nhận ${parsedImportRows.length} dòng từ máy chấm công!`);
+    };
+
+    // Payroll & Exports
+    function renderPayroll() {
+      const monthStr = document.getElementById("payMonth").value || curMonthStr;
+      const rows = calcPayrollForMonth(monthStr);
+      let sDays = 0, sLeave = 0, s150 = 0, s200 = 0, sAllow = 0, sTotal = 0;
+      document.getElementById("payTbody").innerHTML = rows.map(r => {
+        sDays += r.workDays; sLeave += r.paidLeave; s150 += r.ot150; s200 += r.ot200; sAllow += r.allow; sTotal += r.total;
+        return `<tr>
+          <td><b>${r.code}</b></td><td><b>${r.name}</b></td><td>${r.dept}</td>
+          <td class="num">${r.workDays}</td><td class="num">${r.paidLeave}</td>
+          <td class="num">${r.ot150}h</td><td class="num">${r.ot200}h</td>
+          <td class="num">${fmtVnd(r.allow)}</td><td class="num" style="color:var(--teal-dark);">${fmtVnd(r.total)}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("payTfoot").innerHTML = `<tr style="background:#e6f4f0; font-weight:900;">
+        <td colspan="3">TỔNG CỘNG THÁNG ${monthStr}</td>
+        <td class="num">${sDays}</td><td class="num">${sLeave}</td>
+        <td class="num">${s150}h</td><td class="num">${s200}h</td>
+        <td class="num">${fmtVnd(sAllow)}</td><td class="num" style="color:var(--teal-dark);">${fmtVnd(sTotal)}</td>
+      </tr>`;
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    window.exportDataNhapCsv = function() {
+      const monthStr = document.getElementById("payMonth").value || curMonthStr;
+      const recs = Object.values(state.records).filter(r => r.date && r.date.startsWith(monthStr)).sort((a,b) => a.date.localeCompare(b.date));
+      const lines = ["Ngay,MaNV,HoTen,ToBoPhan,CaLamViec,TrangThaiCong,GioTC150,GioTC200,GhiChu"];
+      recs.forEach(r => {
+        const s = state.staff.find(x => x.code === r.code) || { name: "", dept: "" };
+        lines.push([r.date, r.code, `"${s.name}"`, `"${s.dept}"`, `"${r.shift || ""}"`, r.status, r.ot150 || 0, r.ot200 || 0, `"${(r.note || "").replace(/"/g, '""')}"`].join(","));
+      });
+      downloadText(`DATA_NHAP_${monthStr}.csv`, "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8;");
+      showToast("⬇️ Đã xuất file DATA_NHAP_" + monthStr + ".csv!");
+    };
+
+    window.exportPayrollCsv = function() {
+      const monthStr = document.getElementById("payMonth").value || curMonthStr;
+      const rows = calcPayrollForMonth(monthStr);
+      const lines = ["MaNV,HoTen,ToBoPhan,NgayCong,Phep,GioTC150,GioTC200,PhuCap,ThucLinh"];
+      rows.forEach(r => lines.push([r.code, `"${r.name}"`, `"${r.dept}"`, r.workDays, r.paidLeave, r.ot150, r.ot200, r.allow, Math.round(r.total)].join(",")));
+      downloadText(`BANG_LUONG_${monthStr}.csv`, "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8;");
+      showToast("⬇️ Đã xuất bảng lương tháng " + monthStr + "!");
+    };
+
+    window.exportPayrollWord = function() {
+      const monthStr = document.getElementById("payMonth").value || curMonthStr;
+      const rows = calcPayrollForMonth(monthStr);
+      const total = rows.reduce((a, b) => a + b.total, 0);
+      const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:13pt;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #333;padding:6px 8px;}th{background:#eef5f3;}.r{text-align:right;}</style></head><body>
+        <h2 style="text-align:center;">BẢNG TỔNG HỢP CÔNG &amp; LƯƠNG THÁNG ${monthStr}</h2>
+        <p style="text-align:center;">Đơn vị: <b>${state.settings.orgName}</b></p>
+        <table><thead><tr><th>Mã NV</th><th>Họ tên</th><th>Tổ / Bộ phận</th><th>Công</th><th>Phép</th><th>TC 150%</th><th>TC 200%</th><th>Thực lĩnh</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td>${r.code}</td><td>${r.name}</td><td>${r.dept}</td><td class="r">${r.workDays}</td><td class="r">${r.paidLeave}</td><td class="r">${r.ot150}h</td><td class="r">${r.ot200}h</td><td class="r"><b>${fmtVnd(r.total)}</b></td></tr>`).join("")}
+        <tr><td colspan="7"><b>TỔNG QUỸ LƯƠNG DỰ TÍNH</b></td><td class="r"><b>${fmtVnd(total)}</b></td></tr>
+        </tbody></table><p style="margin-top:16px;"><i>* Ghi chú: Xuất từ Trung Phan Ops v1.0.0 — Vui lòng đối chiếu lại số liệu trước khi duyệt chi.</i></p></body></html>`;
+      downloadText(`BANG_CONG_LUONG_${monthStr}.doc`, "\uFEFF" + html, "application/msword;charset=utf-8;");
+      showToast("📄 Đã xuất file Word (.doc) chuẩn Times New Roman!");
+    };
+
+    function renderSettings() {
+      document.getElementById("cfgOrg").value = state.settings.orgName;
+      document.getElementById("cfgHours").value = state.settings.hoursPerDay;
+      document.getElementById("cfgOt150").value = state.settings.ot150Rate;
+      document.getElementById("cfgOt200").value = state.settings.ot200Rate;
+    }
+    window.saveSettings = function() {
+      state.settings.orgName = document.getElementById("cfgOrg").value.trim() || "Đơn vị mẫu";
+      state.settings.hoursPerDay = Number(document.getElementById("cfgHours").value || 8);
+      state.settings.ot150Rate = Number(document.getElementById("cfgOt150").value || 1.5);
+      state.settings.ot200Rate = Number(document.getElementById("cfgOt200").value || 2.0);
+      saveState(); renderAll(); showToast("💾 Đã lưu cài đặt hệ thống!");
+    };
+    window.backupJson = function() {
+      downloadText(`SAO_LUU_TRUNG_PHAN_OPS_${todayStr}.json`, JSON.stringify(state, null, 2), "application/json");
+      showToast("⬇️ Đã tải file sao lưu JSON!");
+    };
+    window.restoreJson = function(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const obj = JSON.parse(r.result);
+          if (!obj.staff || !obj.records) throw new Error("Sai định dạng");
+          state = obj; saveState(); renderAll(); showToast("✅ Đã khôi phục toàn bộ dữ liệu thành công!");
+        } catch { showToast("⚠️ File sao lưu không hợp lệ!"); }
+      };
+      r.readAsText(f, "utf-8");
+    };
+    window.clearAllData = function() {
+      if (!confirm("Xóa toàn bộ dữ liệu mẫu để bắt đầu nhập dữ liệu thật của đơn vị bạn?")) return;
+      state.staff = []; state.records = {}; saveState(); renderAll(); showToast("🗑️ Đã làm trống dữ liệu!");
+    };
+
+    function renderAll() {
+      renderDashboard();
+      renderAttendance();
+      renderStaff();
+      renderPayroll();
+      renderSettings();
+    }
+
+    document.getElementById("attDate").value = todayStr;
+    document.getElementById("payMonth").value = curMonthStr;
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
